@@ -1,16 +1,38 @@
-# React + Vite
+# NyayaVoice · Voice debate client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**React 19 / Vite / React Router / Web Speech API**
 
-Currently, two official plugins are available:
+Law students can rehearse a spoken argument, hear a reply and revisit earlier exchanges. The browser converts speech into text and speaks the response. A separate Java service generates the opposing argument.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```mermaid
+flowchart LR
+  Mic[Microphone] --> Speech[Speech recognition]
+  Speech --> React[Courtroom]
+  React --> API[POST /debate]
+  API --> React
+  React --> Voice[Speech synthesis]
+  React --> History[Local session storage]
+```
 
-## React Compiler
+## Start a practice session
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Use Node.js 22.13+ in the 22.x line or Node.js 24, npm and a browser supporting speech recognition and synthesis.
+2. Start the NyayaVoice Spring Boot API locally on port 8080 following its security and setup notes. The URL in [App.jsx](src/App.jsx) points to the machine running the browser.
+3. From this directory run the following commands.
 
-## Expanding the ESLint configuration
+```bash
+npm ci
+npm run dev -- --port 5173 --strictPort
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Open the localhost address on port 5173, allow microphone access and try a fictional argument. Check the transcript, spoken reply and source. Review saved sessions under `/sessions`. Use `npm run lint` and `npm run build` before submitting changes.
+
+## Integration details
+
+The client posts `userId`, `side` and `opponentArgument` as JSON to `http://localhost:8080/debate`. It reads `argument` and `source` from the reply. Keep port 5173 because the development API allows that origin. A deployed frontend alone cannot provide the local service.
+
+Browser speech recognition may involve a remote service. Session history is kept in localStorage and can survive a refresh. Use fictional material, avoid confidential case details and clear site data on shared computers.
+
+## Next improvements
+
+Make the API origin configurable, offer typed input when speech recognition is unavailable and test permission denial, network failures and interrupted playback.
